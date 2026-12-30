@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Git 練習室 · 圖解操作教學</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7f9;--paper:#fff;--ink:#192438;--muted:#59687d;--line:#e1e5eb;--tint:#edf0f4;--accent:#d44621;--active:#b73a1a;--hot:#fff0e9;--ok:#087762;--mint:#eaf8f3;--dot:#e4e8ee;--shadow:0 3px 7px #27365104,0 1px 2px #27365103;--mono:Consolas,"Cascadia Mono",monospace}
+:root.dark{color-scheme:dark;--bg:#101720;--paper:#182331;--ink:#f2f6fa;--muted:#b2bfd0;--line:#314050;--tint:#223142;--active:#ffa88a;--hot:#44291f;--ok:#80deca;--mint:#193c35;--dot:#324050;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button,a{touch-action:manipulation}
+button{background:none;border:0;cursor:pointer;padding:0}
+button:disabled{cursor:default;opacity:.43}
+button,a,input{outline-offset:4px} :focus-visible{outline:3px solid #3787de}
+h1,h2,h3,p,pre{margin:0}
+h1{font-size:clamp(25px,2.3vw,32px);line-height:1.3;letter-spacing:-.6px;font-weight:800}
+h2{font-size:22px;line-height:1.45}
+svg{display:block;flex:none}
+a{color:var(--active);text-decoration:none}
+a:hover{text-decoration:underline}
+small{font-size:13px}
+code,kbd,pre{font-family:var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+code{font-size:.94em}
+kbd{background:var(--tint);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:13px}
+.icon{width:19px;height:19px;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;stroke:currentColor;fill:none}
+.row,.btn,.brand,.nav,.iconbtn,.chapter,.copy,.tab,.terminalbar,.option,.chip,.marker{display:flex;align-items:center;gap:9px}
+.between,.terminalbar{justify-content:space-between}
+.muted,.sub{color:var(--muted)}
+.sub{font-size:15px;margin-top:7px;line-height:1.6}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.top{max-width:1336px;margin:auto;display:flex;align-items:center;gap:40px;padding:0 40px;height:72px}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.45px;gap:11px;flex:none;white-space:nowrap}
+.logo{width:36px;height:36px}
+.nav{height:100%;gap:12px}
+.tab{padding:0 15px;height:100%;position:relative;font-weight:650;color:var(--muted);white-space:nowrap}
+.tab.on,.tab:hover{color:var(--active)}
+.tab.on:after{content:"";position:absolute;left:9px;right:9px;bottom:-1px;height:3px;background:#f36339;border-radius:3px 3px 0 0}
+.tools{margin-left:auto;gap:6px}
+.iconbtn{width:38px;height:38px;justify-content:center;color:var(--muted);border-radius:10px}
+.iconbtn:hover,.btn.alt:hover:not(:disabled),.option:hover:not(:disabled),.chip:hover,.chapter:hover,.node:hover{background:var(--tint)}
+.btn{font-size:14px;justify-content:center;border-radius:10px;font-weight:650;padding:10px 17px;min-height:44px}
+.btn.alt{border:1px solid var(--line);background:var(--paper)}
+.btn.go{background:var(--accent);color:white;box-shadow:0 2px 3px #d4462121}
+.btn.go:hover{background:#b83e1e}
+.btn .icon,.copy .icon{width:17px;height:17px}
+.layout{max-width:1336px;margin:auto;padding:32px 40px 48px;display:grid;grid-template-columns:238px minmax(0,1fr);gap:clamp(32px,4vw,62px)}
+aside{align-self:start;position:sticky;top:22px}
+.sidegroup{margin:0 0 22px}
+.sidehead{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:650;margin:0 10px 8px;letter-spacing:1px}
+.chapter{color:var(--muted);font-size:15px;line-height:1.4;font-weight:580;text-align:left;width:100%;min-height:46px;padding:9px 11px;border-radius:11px;gap:12px;margin:3px 0}
+.chapter .num,.letter{font:600 13px/1 var(--mono);padding:6px;background:var(--tint);border-radius:7px;text-align:center;min-width:28px}
+.chapter.selected{background:var(--hot);color:var(--active);font-weight:750}
+.selected .num,.chapter:hover.selected .num{background:var(--accent);color:white}
+.chapter .done{color:var(--ok);margin-left:auto;width:16px}
+.chapter .pointer{margin-left:auto;width:15px}
+.progress{border-top:1px solid var(--line);margin-top:24px;padding:20px 10px 0}
+.progress b{font-size:14px}
+.track{margin:10px 0 12px;display:flex;height:6px;gap:3px}
+.track i{display:block;flex:1;background:var(--line);border-radius:4px}
+.track i.finished{background:#20a488}
+.link{font-size:13px;font-weight:550;color:var(--muted);gap:6px}
+.link .icon{width:15px;height:15px}
+.link:hover{color:var(--active)}
+main{min-width:0}
+main:focus{outline:none}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:21px}
+.card{background:var(--paper);border-radius:19px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.sim{border:1px solid var(--line);padding:6px 11px;background:var(--paper);font-size:13px;color:var(--muted);border-radius:20px;flex:none;gap:7px;white-space:nowrap}
+.sim:before{content:"";width:7px;height:7px;border-radius:50%;background:#1dad8d}
+.diagram{position:relative;overflow:hidden;background-color:var(--paper);background-image:radial-gradient(var(--dot) .9px,transparent .9px);background-size:15px 15px;padding:23px 3% 17px;margin-bottom:20px}
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr) minmax(0,.68fr)) minmax(0,1fr);align-items:flex-start}
+.node{text-align:center;color:var(--ink);border-radius:14px;min-width:0;position:relative;padding:3px 0 6px;line-height:1.45}
+.node:before{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none}
+.art{width:100%;height:89px;margin:auto;max-width:118px;filter:drop-shadow(0px 4px 2px #1425490c);transition:transform .24s}
+.node.active .art,.node:hover .art{transform:translateY(-4px)}
+.node strong{font-size:16px;display:inline-block;margin:5px auto 0;padding:3px 11px;border-radius:8px;background:var(--paper);white-space:nowrap}
+.node.active strong{background:var(--hot);color:var(--active);box-shadow:inset 0 0 0 1px #ed643837}
+.node.active strong:before{content:"";display:inline-block;width:6px;height:6px;margin:0 6px 3px 0;background:#ec582c;border-radius:50%}
+.wire{margin-top:45px;color:var(--muted);position:relative;border-top:2px dashed #bfc9d7;text-align:center;min-width:0}
+.wire:after{position:absolute;content:"";width:7px;height:7px;border-top:2px solid #a5b3c7;border-right:2px solid #a5b3c7;transform:rotate(45deg);right:0;top:-5.4px}
+.wire span{display:block;width:max-content;max-width:155%;padding:2px 4px;margin:10px auto 0;position:relative;left:50%;transform:translateX(-50%);margin-left:0;background:var(--paper);border-radius:5px;font:600 13px var(--mono)}
+.wire.linked{color:var(--active);border-color:#ed714b;border-top-style:solid}
+.wire.reverse:after{left:0;right:auto;transform:rotate(-135deg)}.track{gap:1px}.wire.linked:after{border-color:#ed714b}
+.wire.pulse:before{position:absolute;content:"";top:-5px;left:0;background:#ef6032;border-radius:50%;width:9px;height:9px;animation:move .85s ease-in-out both}
+@keyframes move{to{left:98%;opacity:.35}}
+.steps{display:flex;gap:8px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.steps .counter{font-size:13px;color:var(--muted);font-weight:650;margin-left:auto;white-space:nowrap}
+.steps nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dot{width:30px;height:30px;font:600 13px var(--mono);border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--muted);display:grid;place-items:center}
+.dot.past{color:var(--ok);border-color:var(--ok);background:var(--mint)}
+.dot.current{background:var(--accent);color:white;border-color:var(--accent)}
+.dot .icon{width:15px;height:15px}
+.dot:hover{border-color:#f26238}
+.seg{display:block;width:14px;height:1px;background:var(--line)}
+.detail{padding:23px 26px 20px}
+.eyebrow{color:var(--active);font-weight:700;font-size:13px;letter-spacing:.3px;margin-bottom:7px}
+.brief{margin:6px 0 16px;color:var(--muted);overflow-wrap:anywhere}
+.terminal{background:#182334;border-radius:13px;overflow:hidden;color:#eef5fc}
+.terminalbar{font:13px var(--mono);background:#202e41;color:#bcc9d8;min-height:41px;padding:5px 15px}
+.terminalbar .icon{width:16px;height:16px}
+.copy{color:#e4eaf3;font:13px system-ui,"Microsoft JhengHei",sans-serif;padding:4px 6px;border-radius:5px;gap:6px}
+.copy:hover{background:#ffffff14}
+.cmd,.output{font:15px/1.72 var(--mono);padding:16px 19px;overflow-wrap:anywhere;white-space:pre-wrap}
+.cmd{display:flex;gap:12px}
+.cmd .prompt{color:#62dec4;user-select:none}
+.cmd code{font-size:inherit;min-width:0}
+.output{border-top:1px solid #334156;color:#b8e7db;font-size:14px;padding:12px 19px}
+.note{margin:14px 0 0;padding:12px 15px;display:flex;gap:10px;align-items:flex-start;background:var(--mint);border-radius:10px;font-size:14px;overflow-wrap:anywhere}
+.note .icon{margin-top:3px;color:var(--ok)}
+.note b{color:var(--ok);margin-right:7px}
+.note.warn{background:var(--hot)}
+.note.warn .icon,.note.warn b{color:var(--active)}
+.actions{margin-top:19px}
+.smallnote{font-size:13px;color:var(--muted);margin-top:14px;gap:10px;flex-wrap:wrap}
+.smallnote .icon{width:15px;height:15px}
+.mobile,.closer{display:none}
+dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:20px;width:min(92vw,510px);padding:25px;box-shadow:0 24px 70px #12253b33}
+dialog::backdrop{background:#0c1c345e}
+dialog p{margin:12px 0}
+dialog .btn{margin-top:14px}
+.dialogcopy{font-size:14px}
+.dialogcopy pre{padding:14px;background:var(--tint);border-radius:10px;user-select:all}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);border-radius:10px;background:#172538;color:white;padding:10px 20px;z-index:8;box-shadow:0 6px 30px #12192e20;font-size:14px;text-align:center}
+#toast:empty{display:none}
+.search{background:var(--paper);border:1px solid var(--line);padding:12px 15px;border-radius:12px;color:var(--muted)}
+.search input{min-width:0;flex:1;background:none;color:var(--ink);border:0;outline:0}
+.search:focus-within{border-color:var(--active)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.chip{font-size:14px;padding:5px 14px;border-radius:24px;border:1px solid var(--line);color:var(--muted);background:var(--paper)}
+.chip.on{background:var(--hot);color:var(--active);border-color:#ef714952}
+.refgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.refitem{padding:17px;min-width:0}
+.refitem code{font-size:15px;font-weight:bold;color:var(--active)}
+.refitem p{color:var(--muted);font-size:14px;margin-top:6px}
+.refitem .iconbtn{width:29px;height:29px;flex:none}
+.quiz{max-width:840px;padding:clamp(18px,3vw,34px)}
+.option{margin-top:13px;padding:14px 16px;gap:14px;font-size:15px;text-align:left;border-radius:12px;border:1px solid var(--line);width:100%;overflow-wrap:anywhere}
+.option:disabled{opacity:1}
+.option.good{border-color:var(--ok);background:var(--mint);color:var(--ok)}
+.option.bad{border-color:var(--active);background:var(--hot);color:var(--active)}
+.option .letter{background:var(--bg)}
+.quiz h2{margin:13px 0 22px}
+.quiz .actions{flex-wrap:wrap}
+.score{font:700 36px var(--mono);color:var(--active)}
+@media(min-width:1500px){.top,.layout{max-width:1390px}.layout{padding-top:44px}.diagram{padding-top:33px;padding-bottom:27px}.art{height:100px}.detail{padding:30px 34px}}
+@media(max-width:1080px){.layout,.top{padding-left:25px;padding-right:25px;gap:26px}.layout{grid-template-columns:203px minmax(0,1fr)}.chapter{font-size:14px;gap:9px;padding:8px}.art{height:77px}.wire{margin-top:39px}.wire span{font-size:12px}.node strong{font-size:15px;padding:3px 7px}.diagram{padding-left:2%;padding-right:2%}.nav{gap:4px}}
+@media(max-width:910px){.layout{display:block;max-width:860px;padding-top:22px}.top{height:64px;gap:12px}.brand{font-size:19px}.logo{width:31px;height:31px}.tab{padding:0 10px;font-size:14px}.mobile,.closer{display:flex}.mobile{margin-bottom:15px}.mobile .btn{padding:6px 10px;min-height:36px}aside{display:none;position:fixed;inset:0 auto 0 0;width:min(85%,315px);overflow:auto;background:var(--paper);z-index:5;padding:16px 20px;box-shadow:0 0 0 100vw #0c1b3466}aside.show{display:block}.sidehead{margin-top:9px}.closer{margin-bottom:12px}.chapter{font-size:15px}.chapter:hover,.iconbtn:hover{background:var(--bg)}}
+@media(max-width:680px){body{font-size:14px}.layout{padding:16px 14px 32px}.top{display:grid;grid-template-columns:1fr auto;gap:0;height:auto;padding:0 14px}.brand{height:58px}.nav{grid-row:2;grid-column:1/-1;height:43px;justify-content:space-around}.tab{padding:0 4px;gap:6px;font-size:14px;justify-content:center}.tab.on:after{left:1px;right:1px}.tab .icon{width:17px;height:17px}.heading{margin-bottom:14px}.sim{display:none}.sub{font-size:14px}.card{border-radius:15px}.detail{padding:16px 14px}.map{grid-template-columns:repeat(3,minmax(0,1fr) 7%) minmax(0,1fr)}.wire{margin-top:32px}.wire span{display:none}.node strong{font-size:13px;padding:3px 4px}.node.active strong:before{display:none}.diagram{padding:13px 5px 10px;margin-bottom:14px}.art{height:61px}.seg{width:5px}.steps nav{gap:3px}.dot{height:26px;width:26px;font-size:12px}.steps{margin-bottom:13px}.steps .counter{font-size:12px}.btn{padding:9px 12px;font-size:14px;gap:6px}.terminalbar{padding:4px 10px}.cmd,.output{font-size:14px;padding:13px;gap:7px}.note{padding:10px;font-size:14px}.refgrid{grid-template-columns:1fr}.smallnote{font-size:12px;align-items:flex-start}.smallnote a{white-space:nowrap}.brief{margin-bottom:13px}h2{font-size:20px}.chapter{font-size:15px}.actions{margin-top:14px}.iconbtn{width:34px}.filters{gap:6px}.chip{padding:5px 10px}.quiz{padding:18px 14px}}
+@media(max-width:430px){.seg{display:none}.steps nav{gap:5px}.steps .counter{font-size:11px}.dot{width:25px;height:25px}.node strong{font-size:12px;padding:3px}.art{height:55px}.wire{margin-top:28px}.wire:after{width:5px;height:5px;top:-4px}.option{padding:11px}.smallnote{gap:6px}.tab{font-size:13px}.tab .icon{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.cmdpick{margin:10px 0;background:var(--tint);padding:12px;align-items:center;gap:10px;border-radius:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+.cmdpick code{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmdpick button{color:var(--active);font-weight:650;padding:5px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.cmdpick button.copied{color:var(--ok)}
+.outcap{display:block;font:12px/1.45 system-ui,"Microsoft JhengHei",sans-serif;color:#aabbd1;margin-bottom:6px;letter-spacing:.5px}
+#advance{scroll-margin-block:20px}
+@media(max-width:410px){.cmdpick{gap:5px;padding:9px}.cmdpick button .icon{display:none}.cmdpick code{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+<button class="brand" data-a="home" title="回到第一課"><svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect x="5" y="5" width="32" height="32" rx="7" transform="rotate(45 21 21)" fill="#ed5934"/><g stroke="white" stroke-width="2.6" fill="none"><path d="M15 12v15q0 3 3 3h6M15 23q0-6 6-6h6"/><g fill="white"><circle cx="15" cy="12" r="2.15"/><circle cx="27" cy="17" r="2.15"/><circle cx="24" cy="30" r="2.15"/></g></g></svg>Git 練習室</button>
+<nav class="nav" aria-label="學習模式" id="tabs"></nav>
+<div class="row tools" id="tools"></div>
+</div></header>
+<div class="layout"><aside id="side" aria-label="課程選單"></aside><div style="min-width:0">
+<div class="mobile row between" id="mobile"></div>
+<main id="app" tabindex="-1"></main></div></div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog><div id="toast" role="status"></div>
+<script>
+'use strict';
+const paths={
+book:'M12 6C9 4 5 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-7-1-10 1v14',
+terminal:'M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Z M6 9l3 3-3 3m6 0h5',
+quiz:'M9 5H5v16h14V5h-4M9 3h6v4H9ZM8 14l2.5 2.5L16 11',
+sun:'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+moon:'M21 14A9.4 9.4 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z',
+help:'M22 12a10 10 0 1 0-20 0 10 10 0 0 0 20 0M9 9a3 3 0 1 1 4.6 2.5c-1.6 1-1.6 1.5-1.6 2.5m0 3h.01',
+back:'M20 12H4m7 7-7-7 7-7',next:'M4 12h16m-7-7 7 7-7 7',right:'M9 5l7 7-7 7',check:'m4 12 5 5L20 6',
+play:'M6 4 20 12 6 20Z',copy:'M9 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10q0-2 2-2ZM16 5V3H3v13h1',
+reset:'M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7',close:'M6 6l12 12M6 18 18 6',
+tip:'M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4',menu:'M4 6h16M4 12h16M4 18h16',
+safe:'M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6ZM8 12l3 3 5-6',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+code:'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',link:'M14 4h6v6M20 4l-9 9M10 6H4v14h14v-6'
+};
+const icon=(n,cls='')=>'<svg aria-hidden="true" class="icon '+cls+'" viewBox="0 0 24 24"><path d="'+paths[n]+'"/></svg>';
+const ill={
+folder:'<path fill="#e6802e" d="M15 66V22q0-6 6-6h25l10 9h34q7 0 7 7v35z"/><path fill="#ffb651" d="M12 66V25q0-6 6-6h25l10 9h35q7 0 7 7v32z"/><g transform="rotate(7 69 29)"><rect fill="#ffd69c" x="38" y="10" width="48" height="53" rx="5"/><rect fill="#fffdfa" stroke="#f0bc82" x="36" y="6" width="48" height="53" rx="5"/><path stroke="#ed8840" d="m50 17-5 5 5 5m13-10 5 5-5 5m-5-12-4 14" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 34h24m-24 6h18" stroke="#e5cdb7" stroke-width="3" stroke-linecap="round"/></g><path d="M11 40q0-5 6-5h79q6 0 5 6l-5 30q-1 6-7 6H23q-6 0-7-6Z" fill="url(#f)"/><path d="M16 39H96" stroke="#ffe7ad" stroke-width="2" stroke-linecap="round"/><path d="M25 51h17" stroke="#fff1ce" stroke-width="5" stroke-linecap="round"/>',
+tray:'<path fill="#527ccd" d="m12 57 11-25q2-5 7-5h54q4 0 7 5l10 25v13q0 7-7 7H19q-7 0-7-7Z"/><path fill="#345aa6" d="m19 55 10-22h55l11 22Z"/><g transform="rotate(-7 52 33)"><rect x="27" y="11" width="49" height="54" rx="5" fill="#95c2ff" stroke="#568de0"/></g><rect x="35" y="6" width="47" height="57" rx="5" fill="#f8fbff" stroke="#96bdfa" stroke-width="1.6"/><path d="M46 18h23M46 26h15" stroke="#bed9ff" stroke-width="4" stroke-linecap="round"/><path d="m49 39 5 5 12-12" fill="none" stroke="#4d8bea" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="m12 52 26 0 7 9h23l7-9h26v14q0 7-7 7H19q-7 0-7-7Z" fill="url(#t)"/><path d="M13 52h25l7 9h23l7-9h25" stroke="#b6d6ff" fill="none" stroke-width="2"/>',
+repo:[58,40,22].map((y,i)=>'<g transform="translate(0 '+y+')"><path d="M21 0h70v10c0 16-70 16-70 0Z" fill="url(#r)"/><ellipse cx="56" cy="0" rx="35" ry="12" fill="'+['#d4cafd','#dbd0ff','#c8b5ff'][i]+'" stroke="#eee7ff" stroke-width="1.5"/><path d="M32 10v4" stroke="#e4dbff" stroke-width="3" stroke-linecap="round"/></g>').join('')+'<path d="m44 21 24-1m-13 0 6 5" stroke="#7450ca" stroke-width="2.4"/><g fill="#6c44cb"><ellipse cx="44" cy="21" rx="4" ry="2.6"/><ellipse cx="68" cy="20" rx="4" ry="2.6"/><ellipse cx="61" cy="25" rx="4" ry="2.6"/></g>',
+cloud:'<path fill="#168881" d="M28 73C0 72 3 38 23 37 24 8 63-1 77 28 109 26 114 72 84 73Z"/><path fill="url(#c)" d="M26 68C1 68 2 34 24 33 23 7 63-2 75 24 106 21 114 67 83 68Z"/><path d="M30 30q4-16 20-16" stroke="#c6f6ed" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M56 57V30m-12 12 12-12 12 12" stroke="#f3fffd" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+branch:'<rect x="24" y="9" width="66" height="68" rx="18" fill="#774bc9"/><rect x="21" y="5" width="66" height="68" rx="18" fill="url(#r)"/><path stroke="#fff" fill="none" stroke-width="5" d="M41 24v33m0-10q0-9 13-9t13-12"/><g stroke="#fff" stroke-width="4" fill="#946de3"><circle cx="41" cy="23" r="5"/><circle cx="41" cy="56" r="5"/><circle cx="67" cy="22" r="5"/></g>',
+agent:'<path stroke="#537cc8" stroke-width="4" d="M56 11v18"/><circle fill="#6e9cea" cx="56" cy="10" r="6"/><rect fill="#4273c4" x="13" y="35" rx="7" width="86" height="22"/><rect fill="#467bce" x="21" y="23" width="70" height="50" rx="17"/><rect fill="url(#t)" x="21" y="19" width="70" height="49" rx="17"/><rect fill="#13345c" x="30" y="28" width="52" height="28" rx="12"/><path stroke="#8df7df" stroke-width="6" stroke-linecap="round" d="M45 39v6m22-6v6"/>',
+check:'<circle cx="56" cy="45" r="34" fill="#18887e"/><circle cx="56" cy="40" r="34" fill="url(#c)"/><path stroke="white" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" d="m40 41 11 11 22-23"/>'
+};
+const art=(which,id)=>{
+ const colors={f:['#ffd671','#ffa334'],t:['#95c5ff','#528eee'],r:['#b29afa','#8353d6'],c:['#77e2ce','#22b1a3']};
+ const defs=Object.entries(colors).map(([k,p])=>'<linearGradient id="'+k+id+'" x2="0.2" y2="1"><stop stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient>').join('');
+ return '<svg viewBox="0 0 112 86" class="art" aria-hidden="true"><defs>'+defs+'</defs><ellipse cx="56" cy="79" rx="38" ry="4.5" fill="#8091a7" opacity=".13"/>'+ill[which].replace(/url\(#(.)\)/g,(_,k)=>'url(#'+k+id+')')+'</svg>';
+};
+const lessons=[
+["日常提交","看、選、存、傳","跟著一行程式的修改，從工作區走到 GitHub。","README",["folder 工作區","tray 暫存區","repo 本機紀錄","cloud 遠端"],["git add","git commit","git push"],[["0","先看目前的狀態","假設你剛在自己的 git-lab 把 main.py 最後一行改成 print(mul(2, 3))。先確認分支和改過的檔案。","git status -sb","## main...origin/main\n M main.py","你在 main 分支。檔名前兩欄是「已暫存、未暫存」。M 在右欄，表示改過了，還沒選進這次提交。"],["0","看清楚改了哪一行","狀態只告訴你檔名。用 diff 看內容，確認這次只動到乘法範例。","git diff -- main.py","-    mul(2, 3)\n+    print(mul(2, 3))","減號是原本那行，加號是新的那行。print 會把回傳值印出來。若裝有 Python，可用 python main.py 確認最後一行是 6。"],["01","選進這次提交","只選 main.py。再看一次狀態，注意 M 的位置。","git add -- main.py\ngit status -sb","## main...origin/main\nM  main.py","M 移到左欄了。add 選的是此刻的內容，之後再修改要重新 add。工作區的檔案依然在。"],["1","確認暫存內容","剛才那一行已經暫存。普通的 git diff 可能是空白，這時該看哪裡？","git diff --staged","-    mul(2, 3)\n+    print(mul(2, 3))","這就是下一次 commit 要保存的差異。若選錯檔案，用 git restore --staged -- main.py 可以取消暫存並保留編輯。"],["12","存成一筆本機紀錄","確認修改和測試結果都正確，寫下這次做了什麼。第一次提交前先設定署名與信箱，詳見第 2 課。","git commit -m \"印出乘法結果\"\ngit status -sb","[main a31b2c4] 印出乘法結果\n 1 file changed, 1 insertion(+), 1 deletion(-)\n## main...origin/main [ahead 1]","ahead 1 表示本機多一筆提交。只想在電腦上練習，做到這裡就夠了。"],["23","傳到自己的遠端","本例的 main 已追蹤你有權限推送的 origin/main。實作前先用 git remote -v 確認網址。","git push\ngit status -sb","   41a6ce2..a31b2c4  main -> main\n## main...origin/main","只有提交會上傳。第一次推新分支需設定追蹤，例如 git push -u origin main。別在原教材的主線試推。"]]],
+["建立個人專案","從零建立自己的專案","用教材裡的 Python 檔案建立 git-lab，在本機存下第一版。","02-solo",["folder 新資料夾","tray 選檔","repo 第一版","cloud GitHub"],["add","commit","push"],[["0","先分清 init 和 clone","新專案用 init，已有遠端專案才用 clone。假設教材已下載到 E:\\github_project，請先確認 git-lab 資料夾還不存在。","Set-Location E:\\github_project\ngit init -b main git-lab\nSet-Location .\\git-lab","Initialized empty Git repository in E:/github_project/git-lab/.git/","現在有一個主分支叫 main 的新儲存庫。原教材仍在 git-training，主分支是 master。"],["0","準備練習檔案","在新資料夾複製 main.py 和 A、B、C 三個範例。加入 .gitignore 排除本機環境和機密檔案。","Copy-Item ..\\git-training\\main.py .\nCopy-Item ..\\git-training\\usecase-worktree\\*.py .\n'.env', '.venv/', '__pycache__/' | Set-Content -Encoding ascii .gitignore\ngit status -sb","## No commits yet on main\n?? .gitignore\n?? A.py\n?? B.py\n?? C.py\n?? main.py","?? 表示新檔尚未追蹤。請先讀內容，避免把金鑰存進 Git。.gitignore 不會取消已追蹤的檔案。"],["0","設定提交者","姓名與信箱會跟著提交公開。若尚未設定，請把示範資料換成想公開的署名和信箱。","git config user.name \"Git Learner\"\ngit config user.email \"learner@example.com\"\ngit config user.name","Git Learner","省略 --global 時只設定目前這個專案。這是提交者資料，推送到 GitHub 時還需要登入。"],["01","選好第一版的檔案","明確指定要納入的五個檔案。","git add -- .gitignore main.py A.py B.py C.py\ngit diff --staged --name-only",".gitignore\nA.py\nB.py\nC.py\nmain.py","--name-only 只列檔名，送出前也可用 git diff --staged 看完整內容。"],["12","留下乾淨的起點","完成第一筆提交。","git commit -m \"建立計算範例\"\ngit log --oneline -1\ngit status -sb","[main 41a6ce2] 建立計算範例\n41a6ce2 建立計算範例\n## main","只剩分支名稱，代表沒有待提交的變更。下一課會從這個狀態開新分支。"],["2","選做：連到自己的 GitHub","先在 GitHub 建立自己的空白儲存庫，不加 README 或授權檔。確認 git remote -v 沒有 origin 才加入。","$url = Read-Host \"貼上自己的 HTTPS 網址\"\ngit remote add origin $url\ngit remote -v","origin  https://github.com/your-name/git-lab.git (fetch)\norigin  https://github.com/your-name/git-lab.git (push)","請比對帳號和網址。remote add 只記住位置，還沒把程式上傳。"],["23","選做：第一次上傳","確認沒有敏感內容，且遠端確實是你剛建立的空白儲存庫。","git push -u origin main"," * [new branch]  main -> main\nbranch 'main' set up to track 'origin/main'.","-u 讓本機 main 追蹤 origin/main。之後在 main 通常只需 git push。"]]],
+["功能分支與合併","試做功能，再合回主線","從 git-lab 的第一版開始。先在分支試印乘法結果，驗收後才讓主線採用。","02-solo",["repo 主線","branch 功能分支","tray 驗收","check 合併"],["switch -c","diff","merge"],[["0","確認起點","在 git-lab 檢查目前的分支和工作區。若有未完成的修改，先處理它們。","git status -sb\ngit branch --show-current","## main\nmain","若有追蹤遠端，先在乾淨的 main 上用 git pull --ff-only 同步。本例只有本機紀錄。"],["01","建立並切換分支","用一個能說明工作的名字，方便日後看紀錄。","git switch -c feat/output\ngit branch","Switched to a new branch 'feat/output'\n* feat/output\n  main","星號是你現在的位置。若分支已存在，改用 git switch feat/output。"],["1","改一件事","在編輯器開啟 git-lab 的 main.py，把最後一行換成下面這行，保留縮排。","    print(mul(2, 3))","儲存 main.py 後，git status -sb 會看到\n## feat/output\n M main.py","有 Python 時執行 python main.py。預期最後一行印出 6。","編輯器"],["12","檢查並提交功能","先看差異，再暫存確認。實作時請逐行執行。","git diff -- main.py\ngit add -- main.py\ngit diff --staged\ngit commit -m \"印出乘法結果\"","-    mul(2, 3)\n+    print(mul(2, 3))\n[feat/output a31b2c4] 印出乘法結果","變更目前只存在 feat/output 的提交裡，main 還停在第一版。"],["2","比較分支","HEAD 表示你目前所在的版本。看這個功能分支有哪些獨有的提交和修改。","git log --oneline main..HEAD\ngit diff main...HEAD\ngit status -sb","a31b2c4 印出乘法結果\n-    mul(2, 3)\n+    print(mul(2, 3))\n## feat/output","兩點的 log 找提交，三點的 diff 看從共同起點到這個分支的差異。"],["23","由主線接收修改","工作區乾淨、功能通過檢查後，先切到接收方，再合入功能分支。","git switch main\ngit merge --ff-only feat/output\ngit log --oneline -2","Updating 41a6ce2..a31b2c4\nFast-forward\na31b2c4 印出乘法結果\n41a6ce2 建立計算範例","--ff-only 只允許主線直接往前。如果兩邊都有新提交，請看第 8 課。確認合併後，可用 git branch -d feat/output 收尾。"]]],
+["開源貢獻與 PR","第一次參與開源專案","修一個 Issue，從 Fork、提交 Pull Request 到依照審查意見補修。","01-open-source",["cloud 原專案","branch 本機分支","repo 我的 Fork","check 審查合併"],["fetch","push","PR"],[["0","讀規則，選一件小事","先讀 README、CONTRIBUTING 和相關 Issue，確認能重現問題、沒有人正在處理。假設本次要修正乘法範例沒有顯示結果。","沒有寫入權限 → 在 GitHub 將原專案 Fork 到自己帳號\n有寫入權限 → 直接在原專案的功能分支工作","本課選擇 Fork 路線。\n原專案為 linth/git-training，目標分支為 master。","Fork 是 GitHub 上的副本。純練習可以停在本機提交，請不要送測試 PR 給原作者。","GitHub"],["0","分清楚兩個遠端","複製自己 Fork 的 HTTPS 網址，另用全新 git-contrib 資料夾。若 clone 失敗就停下來。","Set-Location E:\\github_project\n$forkUrl = Read-Host \"貼上自己 Fork 的 HTTPS 網址\"\ngit clone $forkUrl git-contrib\nSet-Location .\\git-contrib\ngit remote add upstream https://github.com/linth/git-training.git\ngit remote -v","origin    https://github.com/your-name/git-training.git (push)\nupstream  https://github.com/linth/git-training.git (fetch)","記住從 upstream 收更新、往 origin 推修改。直接協作時只有 origin 指向原專案，可略過 Fork 設定。"],["01","同步主線，再開分支","確認工作區乾淨。依序抓原專案的最新紀錄、更新本機主線，再分出自己的工作。","git switch master\ngit fetch upstream\ngit merge --ff-only upstream/master\ngit switch -c fix/mul-output","Already up to date.\nSwitched to a new branch 'fix/mul-output'","若被拒絕先停下來。直接協作時，可在追蹤 origin/master 的 master 上用 git pull --ff-only 更新後開分支。"],["1","把修改控制在一件事","先確認提交者已設定。在 main.py 把最後的 mul(2, 3) 換成 print(mul(2, 3))。依專案規定測試，再檢查差異和提交。","git diff -- main.py\ngit add -- main.py\ngit diff --staged\ngit commit -m \"印出乘法範例的計算結果\"\ngit diff master...HEAD","[fix/mul-output 6247dea] 印出乘法範例的計算結果\n-    mul(2, 3)\n+    print(mul(2, 3))","確認沒有夾帶不相干的檔案。若有 Python，執行 python main.py，確認最後一行是 6。"],["12","推到自己的 Fork","先核對 origin 是自己的 Fork。推的是功能分支。","git push -u origin fix/mul-output"," * [new branch]  fix/mul-output -> fix/mul-output\nbranch 'fix/mul-output' set up to track 'origin/fix/mul-output'.","目前只有你的 Fork 收到修改。原專案尚未合併。"],["23","送出 Pull Request","在 GitHub 建立 PR。確認要從自己的功能分支，合併到維護者指定的目標分支。","來源 head   你的 Fork / fix/mul-output\n目標 base   linth/git-training / master\n\n問題：範例沒有顯示乘法結果。\n改動：印出回傳值，保留乘法函式。\n驗證：填入實際測試方式和結果。","PR 已開啟，等待自動檢查與維護者審查。","若有 Issue，附上編號。CI 失敗時先讀第一個錯誤，回本機重現並修正。","GitHub"],["3","收到意見，在原分支補修","維護者希望輸出更清楚。確認還在 fix/mul-output，照意見修改並重測，再往同一分支推送。","git status -sb\ngit add -- main.py\ngit diff --staged\ngit commit -m \"依審查意見調整輸出\"\ngit push","[fix/mul-output 4676f3a] 依審查意見調整輸出\n6247dea..4676f3a  fix/mul-output -> fix/mul-output","同一支 PR 會收到新提交。回覆你修改了什麼，不必另開 PR。"],["3","合併後，更新自己的主線","等維護者在線上合併後，確認工作區乾淨，再同步本機和自己的 Fork。","git switch master\ngit fetch upstream\ngit merge --ff-only upstream/master\ngit push origin master","Updating 6004810..de4938b\nFast-forward\n6004810..de4938b  master -> master","新工作從更新過的主線另開分支。若直接在原專案協作，通常只要切回主線再 git pull --ff-only。"]]],
+["和 AI 一起開發","AI 改好了，怎麼驗收？","先約定工作範圍，再檢查未提交、已暫存和已提交的內容。","03-ai",["branch 開分支","agent 交辦","tray 驗收","check 採用"],["交辦","diff","merge"],[["0","先留一個乾淨起點","接續第 3 課完成的 git-lab。先確認自己的修改已存好。","git status -sb","## main","工作區乾淨才繼續。如果你還在編輯別的功能，下一課會示範 worktree。"],["01","替任務開分支","切回 main，若有追蹤遠端先同步，再建立 AI 分支。","git switch main\ngit switch -c ai/show-sum","Switched to a new branch 'ai/show-sum'","同一資料夾只有一套工作檔案。AI 工作時，避免同時切分支或改動同一份檔案。"],["1","交辦時講清楚驗收方式","讓 Agent 開啟 git-lab，再貼入以下文字。","先確認在 ai/show-sum 且工作區乾淨。只改 main.py，讓 add(1, 2) 印出 3，保留乘法輸出 6。先不要 add、commit、push 或切分支。回報修改、測試結果和沒跑的測試。","AI 回報範例：已改 main.py 一行，尚未提交。","下一步用 Git 驗證回報的內容。","交辦範本"],["12","先看工作區和暫存區","依序檢查新檔、未暫存修改與已暫存修改。","git status -sb\ngit diff\ngit diff --staged","## ai/show-sum\n M main.py\n-    add(1, 2)\n+    print(add(1, 2))","本例只有未暫存修改。若出現 ??，請另外開檔閱讀。若只接受部分修改，可用 git add -p -- main.py 挑選。"],["2","如果 AI 已經提交呢？","再比對從主線分出後新增的提交，避免漏掉已提交的變更。","git log --oneline main..HEAD\ngit diff main...HEAD","（本例沒有輸出，AI 還沒提交）","如果看到提交，讀完所有差異，已提交的內容不必重複提交。若前一步也沒改動，核對 AI 的資料夾和分支。"],["2","測試後再提交","讀過程式後執行 python main.py，預期最後兩行為 3 和 6。整份修改都接受時才整檔加入。","git add -- main.py\ngit diff --staged\ngit commit -m \"印出加法結果\"\ngit status -sb","[ai/show-sum 733f9de] 印出加法結果\n## ai/show-sum","若不滿意，就留在分支請 AI 修改。若是開源貢獻，依專案的 AI 使用規定處理，再推自己的分支開 PR。"],["23","自己的專案，確認後再合併","確定要採用且工作區乾淨後，讓主線接收功能。","git switch main\ngit merge --ff-only ai/show-sum\ngit status -sb","Updating a31b2c4..733f9de\nFast-forward\n## main","現在主線已包含修改。合併不會自動推上遠端。"]]],
+["用 worktree 分工","你改 A、B，AI 同時修 C","用兩個資料夾讓彼此的工作分開，不用先提交半成品。","03-ai",["folder 你在做","branch 分開","agent AI 在做","check 合回主線"],["worktree","交辦","merge"],[["0","保留做到一半的 A 和 B","在 git-lab 的 main 上，你已編輯 A.py 和 B.py，臨時想把 C.py 交給 AI。","git status -sb","## main\n M A.py\n M B.py","另一個 worktree 能獨立放置 AI 的工作檔案。"],["01","從主線另開工作資料夾","確認 git-lab-ai 和 ai/fix-c 都還不存在。站在 git-lab 執行。","git worktree add -b ai/fix-c ..\\git-lab-ai main\ngit worktree list","E:/github_project/git-lab     733f9de [main]\nE:/github_project/git-lab-ai  733f9de [ai/fix-c]","兩個目錄共享提交紀錄，各有工作區和暫存區。AI 看到 main 已提交的版本，沒有 A、B 的未存修改。"],["12","指定 AI 應開的路徑","請 AI 開啟第二個資料夾，先確認分支。","請在 E:\\github_project\\git-lab-ai 的 ai/fix-c，只把 C.py 的輸出改成 C ready，先不要提交，回報修改與測試。","AI 回報範例：C.py 已修改，尚未提交。","你繼續在 git-lab 工作。盡量避免兩邊同時修改相同的行。","交辦範本"],["2","在原處檢查另一邊","-C 指定這一次指令要在哪個目錄執行。你仍在 git-lab。","git -C ..\\git-lab-ai status -sb\ngit -C ..\\git-lab-ai diff\ngit -C ..\\git-lab-ai diff --staged\ngit diff main...ai/fix-c","## ai/fix-c\n M C.py\n-print('this is C python file.')\n+print('C ready')","最後一行只看已提交差異。讀過程式後，在 AI 資料夾測試 C.py。"],["2","只提交 C.py","符合需求且 AI 還沒提交時，再操作 AI 那邊的檔案。","git -C ..\\git-lab-ai add -- C.py\ngit -C ..\\git-lab-ai diff --staged\ngit -C ..\\git-lab-ai commit -m \"更新 C 的輸出\"\ngit status -sb","[ai/fix-c b7541ce] 更新 C 的輸出\n## main\n M A.py\n M B.py","最後一行省略 -C，查的是你這邊。A 和 B 還在，沒有混入 C 的提交。"],["23","等自己的工作存好再合併","假設你已經完成、測試並另行提交 A、B。確認主工作區乾淨再合併。","git switch main\ngit diff main...ai/fix-c\ngit merge --no-edit ai/fix-c","Merge made by the 'ort' strategy.\n C.py | 2 +-","兩邊各有提交，所以採一般合併。若有衝突先看第 8 課，成功後重新測試。"],["3","先檢查工作目錄","請先讓 AI 停止工作，把忽略檔也列出來。","git -C ..\\git-lab-ai status --short --ignored\ngit worktree list","（狀態檢查沒有輸出）\nE:/github_project/git-lab     617b3ab [main]\nE:/github_project/git-lab-ai  b7541ce [ai/fix-c]","下一步會移除整個 git-lab-ai。若有重要檔案請先另存，不確定就保留目錄。"],["3","移除完成的工作目錄","只限上一步檢查通過、修改已合併且無需保留資料夾時。以下僅做模擬。","git worktree remove ..\\git-lab-ai\ngit branch -d ai/fix-c\ngit worktree list","E:/github_project/git-lab  617b3ab [main]","若 Git 拒絕移除，先查明原因，避免強制刪除。","檢查後才執行"]]],
+["修改與復原","加錯檔案怎麼辦？","先辨認修改在哪裡，再選復原方式。四個獨立情境教你保留或撤銷修改。","README",["folder 工作區","tray 暫存區","repo 本機提交","cloud 已分享"],["add","commit","push"],[["1","情境一：不小心多選了檔案","你想提交 main.py，卻把修改過的 A.py 也選了。先查看暫存清單。","git diff --staged --name-only","A.py\nmain.py","你想保留 A.py 的工作，只把它從這次提交拿掉。"],["10","取消暫存，保留修改","這個專案已有提交。用 --staged 指定只調整暫存區。","git restore --staged -- A.py\ngit status -sb","## main\n M A.py\nM  main.py","A 的 M 跑到右欄，main.py 還在左欄。現在 commit 只會存 main.py。"],["0","情境二：確定不要這次修改","假設你已提交 main.py，只剩 A.py 尚未暫存。先確認內容可以捨棄。","git diff -- A.py","+print('temporary debug')","若只是想留到下次，請跳過下一步，改用 stash。"],["0","捨棄單一檔案的未暫存修改","只有在確定不再需要這些修改時才用。這項操作可能無法復原。","git restore -- A.py\ngit status -sb","## main","沒有 --staged 時，restore 會把工作區檔案還原成暫存區版本。","檢查後才執行"],["0","情境三：做到一半臨時換工作","另一個情境。你有尚未提交的修改和新檔，希望暫時收起來。","git stash push -u -m \"乘法做到一半\"\ngit stash list","Saved working directory and index state On main: 乘法做到一半\nstash@{0}: On main: 乘法做到一半","-u 一併收起尚未追蹤的檔案，不包含忽略的檔案。現在可以切到別的分支工作。"],["0","回原分支接著做","回到 main，確認工作區乾淨，並用 git stash list 核對最新一筆後再取回。","git stash pop\ngit status -sb","Dropped refs/stash@{0} (…)\n## main\n M main.py\n?? notes.md","成功後會移除這筆 stash。若發生衝突，先解決衝突並核對清單。"],["32","情境四：已分享的提交有錯","假設共用分支最新一筆是要撤銷的普通提交。先確認工作區乾淨，用 git show HEAD 檢查內容，再用反向提交修正。","git revert --no-edit HEAD\ngit log --oneline -2","d9ce114 Revert \"印出乘法結果\"\na31b2c4 印出乘法結果","舊紀錄會保留。測試後依團隊規定推送或開 PR，無需改寫歷史。"]]],
+["處理合併衝突","兩個分支改了同一行","在功能分支整合最新主線，練習讀懂衝突、編輯內容和完成合併。","02-solo",["branch 分岔","folder 衝突檔","tray 確認","check 合併"],["merge","add","commit"],[["0","看兩邊的進度","你的 feat/output 和已更新的 main 都改到乘法輸出。工作區乾淨，兩邊各有新提交。","git switch feat/output\ngit log --graph --oneline --decorate --all -5","* 81c2de4 (HEAD -> feat/output) 印出乘法結果\n| * 3caf932 (main) 調整乘法範例的數字\n|/\n* 41a6ce2 建立計算範例","這時 --ff-only 沒辦法直接前進。先在功能分支合入 main。"],["01","合併時出現衝突","將 main 合到目前的 feat/output 分支。","git merge --no-edit main\ngit status -sb","CONFLICT (content): Merge conflict in main.py\nAutomatic merge failed; fix conflicts and then commit the result.\n## feat/output\nUU main.py","UU 代表兩邊都改了這個檔案，Git 正等你決定。若想取消這次合併，仍在合併中時用 git merge --abort。"],["1","讀懂衝突標記","打開 main.py。上半部 HEAD 是現在的功能分支，下半部 main 是要合進來的版本。","<<<<<<< HEAD\n    print(mul(2, 3))\n=======\n    mul(3, 4)\n>>>>>>> main","需求一：保留功能分支的 print。\n需求二：保留主線的新數字 3 和 4。","先理解雙方意圖，不一定只能選一邊。","編輯器"],["1","手動留下正確的一行","把整個衝突區塊換成這一行，移除三種標記，保留縮排並存檔。","    print(mul(3, 4))","預期執行 python main.py 時，最後一行印出 12。","重新測試，確認沒有殘留其他衝突標記。","編輯器"],["12","把解決結果標記為完成","把處理好的檔案加入暫存區，再查看狀態。","git add -- main.py\ngit diff --staged\ngit status","-    print(mul(2, 3))\n+    print(mul(3, 4))\nAll conflicts fixed but you are still merging.","若仍有 Unmerged paths，繼續處理其他衝突。全部完成才能提交。"],["23","完成合併，讓主線前進","在功能分支完成合併提交，測試通過後，才切回自己的主線接收。","git commit -m \"整合主線數值和乘法輸出\"\ngit switch main\ngit merge --ff-only feat/output\ngit status -sb","[feat/output 6140a63] 整合主線數值和乘法輸出\nFast-forward\n## main","如果是開源貢獻，完成衝突提交後推回原 PR 分支即可，主線由維護者合併。"]]]];
+const questions=[["剛才 git add main.py 後又多改了一行，現在 commit 會存的內容該怎麼看？",["git diff","git diff --staged","git log -1"],1,"--staged 只比較暫存區與最近的提交。後來那一行需要再 add 才會一起存。",0],["工作區乾淨，想建立並立刻切到新分支 feat/search，該用哪個指令？",["git switch -c feat/search","git branch feat/search","git switch feat/search"],0,"switch -c 會建立並切換。branch 只會建立分支。",2],["origin 是你的 Fork，upstream 是原專案。修正已在本機提交，怎麼請維護者合併？",["直接推到 upstream/master","推到自己的功能分支，向原專案 master 開 PR","只向自己 Fork 的 master 開 PR"],1,"把功能分支推到自己的 Fork，PR 的目標選原專案指定的分支。",3],["AI 新增 test.py，狀態顯示 ??，git diff 卻是空白。下一步呢？",["沒有差異，可以略過","先 git pull 下載新檔","開啟 test.py 檢查，確認需要再加入"],2,"?? 是未追蹤檔案，普通的 git diff 不會顯示它的內容。",4],["你正在改 A，想讓 AI 從 main 開獨立資料夾修 C。該怎麼做？",["git worktree add -b ai/fix ../ai-fix main","git switch -c ai/fix main","git branch ai/fix main"],0,"worktree add -b 同時建立分支和工作資料夾。你能保留眼前的工作狀態。",5],["共用分支最新一筆普通提交有錯，別人已經拉下來了。工作區乾淨，怎麼撤銷又保留歷史？",["刪掉遠端分支","git restore -- main.py","git revert HEAD，檢查後依規定推送"],2,"revert 新增一筆反向提交，其他人可正常同步。",6]];
+const commands=[["日常","git status -sb","看分支和檔案狀態。?? 是尚未追蹤的新檔。"],["日常","git diff","看已追蹤檔案中還沒暫存的差異。"],["日常","git add -- main.py","把這一刻的 main.py 選進暫存區。"],["日常","git add -p -- main.py","逐段挑選修改，y 選取、n 略過、q 結束。"],["日常","git diff --staged","看下一次提交會存什麼。也可寫 --cached。"],["日常","git commit -m \"印出乘法結果\"","將暫存區內容存為本機提交。"],["日常","git push","推送已提交的內容。先確認遠端和追蹤分支。"],["日常","git init -b main","在全新專案目錄建立儲存庫，以 main 為主線。"],["日常","git config user.name","查看提交者名字。信箱則用 git config user.email。"],["分支","git branch -a","列出本機和遠端追蹤分支。"],["分支","git switch -c feat/output","建立並切換功能分支。舊寫法為 checkout -b。"],["分支","git switch main","切換到現有的 main。教材的主分支叫 master。"],["分支","git merge --ff-only feat/output","站在接收方，嘗試快轉合併。若已分岔就停止。"],["分支","git branch -d feat/output","確認合併後刪除本機功能分支。"],["歷史","git log --oneline --graph --all -12","用線條和簡短訊息看最近的分支歷史。"],["歷史","git show a552592 -- main.py","讀原教材新增 mul 函式的那一筆提交。"],["歷史","git log --oneline main..HEAD","列出目前分支有、main 沒有的提交。"],["歷史","git diff main...HEAD","從共同起點比較目前分支已提交的變化，適合驗收 AI。"],["遠端","git clone https://github.com/linth/git-training.git","下載教材，已經下載過就不用再執行。"],["遠端","git remote -v","查看 origin 與 upstream 實際指向哪個網址。"],["遠端","git branch -vv","查看分支追蹤誰、領先或落後多少。"],["遠端","git fetch origin","取回遠端進度，不動工作區。Fork 路線可換成 upstream。"],["遠端","git pull --ff-only","乾淨工作區同步追蹤中的分支。分岔時停止。"],["遠端","git push -u origin feat/output","第一次推送功能分支並設定追蹤，後續用 git push。"],["遠端","git remote add upstream https://github.com/linth/git-training.git","本教材的 Fork 例子，設定原專案的網址。"],["復原","git restore --staged -- main.py","已有首次提交時取消暫存，保留檔案修改。"],["復原","git restore -- main.py","注意，會丟棄未暫存的修改。先看 diff。"],["復原","git stash push -u -m \"暫停工作\"","暫時收起修改，包含未追蹤檔案。"],["復原","git stash list","查看暫存的工作清單，最新的一筆在最上面。"],["復原","git stash pop","回原分支後取回最新一筆，成功時從清單移除。"],["復原","git revert --no-edit HEAD","確認最新一筆為要撤銷的普通提交後，建立反向提交。"],["復原","git merge --abort","仍在 merge 衝突中時取消合併。合併前先保持工作區乾淨。"],["AI 協作","git worktree add -b ai/fix-c ../git-lab-ai main","從 main 建新分支和 AI 專用資料夾。"],["AI 協作","git worktree list","查看各個資料夾對應的分支。"],["AI 協作","git -C ../git-lab-ai status -sb","不離開原本目錄，檢查 AI 的工作狀態。"],["AI 協作","git worktree remove ../git-lab-ai","注意，會移除整個工作目錄。確認已合併、沒有要保留的檔案再做。"]];
+function start(){
+ const $=id=>document.getElementById(id)
+ const html=value=>String(value).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
+ const key='git-training-tw.v1'
+ const init=()=>({lesson:0,steps:lessons.map(()=>0),done:{},dark:false,answers:[]})
+ let state=init(),storeOK=true
+ try{
+   const saved=JSON.parse(localStorage.getItem(key))
+   if(saved&&lessons[saved.lesson]&&saved.steps.length===lessons.length&&saved.steps.every((v,i)=>lessons[i][6][v])&&saved.done&&Array.isArray(saved.answers)&&saved.answers.length<=questions.length)state=saved
+ }catch{storeOK=false}
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{storeOK=false}}
+ let view=0,reveal=false,topic='全部',query='',q=Math.min(state.answers.length,questions.length-1),toastID
+ const btn=(a,label,style='alt',more='')=>`<button class="btn ${style}" data-a="${a}" ${more}>${label}</button>`
+ const ib=(a,name,title)=>`<button class="iconbtn" data-a="${a}" title="${title}" aria-label="${title}">${icon(name)}</button>`
+ const flash=t=>{$('toast').textContent=t;clearTimeout(toastID);toastID=setTimeout(()=>$('toast').textContent='',1800)}
+ const id=(i,s)=>`${i}.${s}`
+ const visited=(i,s)=>!!state.done[id(i,s)]
+ const total=lessons.reduce((n,l)=>n+l[6].length,0)
+ const complete=i=>lessons[i][6].every((_,s)=>visited(i,s))
+ const firstGap=i=>lessons[i][6].findIndex((_,s)=>!visited(i,s))
+ const course=()=>lessons[state.lesson]
+ const stage=()=>state.steps[state.lesson]
+ const current=()=>course()[6][stage()]
+ const count=()=>Object.keys(state.done).length
+ const dialog=(title,content,actions='')=>{
+   const d=$('modal')
+   d.innerHTML=`<div class="row between"><h2 id="modalTitle">${html(title)}</h2>${ib('close','close','關閉')}</div><div class="dialogcopy">${content}</div><div class="row">${actions||btn('close','知道了','go')}</div>`
+   if(!d.open)d.showModal()
+ }
+ const help=()=>dialog('使用練習室',`<p>每個步驟都是獨立示範。先讀情境，再按「模擬執行」查看節錄的輸出。提交代碼、檔案內容與結果都用教學範例，頁面不會執行 Git 或連線到 GitHub。</p>
+ <p>圖中橘色標籤是當前位置。點圖示可看解釋，點步驟數字能跳轉。灰色步驟尚未看過結果。</p>
+ <p>若要實作，可複製到 PowerShell，逐行核對分支、目錄、網址與輸出。初學請先照第 2 課建立自己的練習專案。</p>
+ <p><kbd>←</kbd> 上一步　<kbd>→</kbd> 看結果或前進　<kbd>?</kbd> 說明</p>
+ <p>${storeOK?'進度只儲存在目前瀏覽器。開啟本機檔案時，瀏覽器可能限制儲存。':'此瀏覽器無法使用本機儲存，進度只保留到關閉頁面。'}</p>`)
+ const details={
+  '工作區':'編輯器裡實際操作的資料夾。儲存檔案後，先用 git status -sb 找變動，再用 git diff 看未暫存內容。',
+  '暫存區':'下一次提交要採用的檔案版本。git add 選取當下內容，git diff --staged 查看將要提交的差異。',
+  '本機紀錄':'執行 git commit 後，本機會多一筆提交。用 git log --oneline 查看，尚未推送到遠端。',
+  '遠端':'GitHub 上的儲存庫是一種遠端。用 git remote -v 確認連到哪裡，用 git push 發送提交。',
+  '主線':'專案整合修改的主分支。原教材叫 master，自建練習專案叫 main。',
+  '我的 Fork':'你在 GitHub 帳號下的副本。通常將自己的提交推到這份，再向原專案提出 PR。',
+  '原專案':'由原維護者管理的儲存庫。本例用 upstream 當作它的遠端名稱。'
+ }
+ function showNode(n){
+   const label=course()[4][n].split(' ')[1]
+   const matching=course()[6].map((s,j)=>+s[0].slice(-1)===n?j:-1).filter(j=>j>=0)
+   const at=matching[0]??0
+   dialog(label,`<p>${html(details[label]||course()[6][at][2])}</p><p class="muted">本課相關步驟</p>${matching.map(j=>`<p><button class="row" style="text-align:left;color:var(--active)" data-a="step" data-i="${j}">${icon('right')}${j+1}　${html(course()[6][j][1])}</button></p>`).join('')}`)
+ }
+ function shell(){
+  document.documentElement.classList.toggle('dark',state.dark)
+  $('tabs').innerHTML=['流程教學','指令速查','情境測驗'].map((t,i)=>`<button class="tab ${i===view?'on':''}" data-a="view" data-i="${i}" ${i===view?'aria-current="page"':''}>${icon(['book','terminal','quiz'][i])}${t}</button>`).join('')
+  $('tools').innerHTML=ib('help','help','使用說明')+ib('theme',state.dark?'sun':'moon',state.dark?'切換亮色':'切換深色')
+  const groups=[['基本操作',0,3],['開發情境',3,6],['常見問題',6,8]]
+  $('side').innerHTML=`<div class="closer row between"><b>課程目錄</b>${ib('dismiss','close','關閉目錄')}</div>`+
+   groups.map(([n,a,b])=>`<div class="sidegroup"><div class="sidehead">${n}</div>${lessons.slice(a,b).map((l,k)=>{
+    const i=k+a,sel=i===state.lesson&&view===0
+    return `<button class="chapter ${sel?'selected':''}" data-a="lesson" data-i="${i}" ${sel?'aria-current="step"':''}><span class="num">${String(i+1).padStart(2,'0')}</span>${l[0]}${complete(i)?icon('check','done'):sel?icon('right','pointer'):''}</button>`
+   }).join('')}</div>`).join('')+
+   `<div class="progress"><div class="row between"><b>學習進度</b><small class="muted">${count()} / ${total} 步</small></div><div class="track">${lessons.flatMap((l,i)=>l[6].map((s,k)=>`<i class="${visited(i,k)?'finished':''}"></i>`)).join('')}</div><button class="row link" data-a="reset">${icon('reset')}重設進度</button></div>`
+  $('mobile').innerHTML=btn('menu',icon('menu')+'課程目錄')+`<small class="muted">學習進度　${count()} / ${total} 步</small>`
+ }
+ function diagram(l,s){
+  const seq=s[0],node=Number(reveal?seq.slice(-1):seq[0]),forward=Number(seq[1])>Number(seq[0])
+  return `<div class="diagram card"><div class="map" aria-label="流程圖">${l[4].map((pair,i)=>{
+    const [pic,name]=pair.split(' ')
+    const changed=seq.length>1&&Math.min(+seq[0],+seq[1])===i
+    return `<button class="node ${i===node?'active':''}" title="查看${name}說明" data-a="node" data-i="${i}" aria-label="${name}${i===node?'，目前位置':''}，查看說明">${art(pic,i)}<strong>${name}</strong></button>`+(i<3?`<div class="wire ${changed&&!forward?'reverse':''} ${changed?'linked':''} ${changed&&reveal&&forward?'pulse':''}" aria-hidden="true"><span>${changed&&!forward?(i===0?'取消暫存':'revert'):l[5][i]}</span></div>`:'')
+  }).join('')}</div></div>`
+ }
+ function learning(){
+  const l=course(),s=current(),k=stage(),n=l[6].length,li=state.lesson
+  const lines=!s[6]&&s[3].includes('\n')
+  const isCmd=!s[6]||s[6]==='檢查後才執行'
+  const end=k===n-1
+  const label=!reveal?(isCmd?'模擬執行':'查看結果'):!end?'下一步':firstGap(li)>=0?'補練未讀步驟':li===lessons.length-1?'前往測驗':'下一課'
+  $('app').innerHTML=`<div class="heading"><div><h1>${l[1]}</h1><p class="sub">${l[2]}</p></div><button class="row sim" data-a="help">離線模擬</button></div>
+  ${diagram(l,s)}
+  <section class="detail card"><div class="steps"><nav aria-label="跳至步驟">${l[6].map((it,i)=>`<button data-a="step" data-i="${i}" class="dot ${k===i?'current':visited(li,i)?'past':''}" title="${it[1]}" aria-label="第 ${i+1} 步 ${it[1]}${visited(li,i)?' 已讀':''}" ${i===k?'aria-current="step"':''}>${i!==k&&visited(li,i)?icon('check'):i+1}</button>`).join('<span class="seg"></span>')}</nav><span class="counter">步驟 ${k+1} / ${n}</span></div>
+  <h2>${html(s[1])}</h2><p class="brief">${html(s[2])}</p>
+  <div class="terminal"><div class="terminalbar"><span class="row">${icon(isCmd?'terminal':'code')}${s[6]||'PowerShell'}</span>${s[6]==='檢查後才執行'?'':`<button class="copy" data-a="copy">${icon('copy')}${lines?'逐行複製':isCmd?'複製指令':'複製內容'}</button>`}</div>
+  <div class="cmd">${isCmd?'<span class="prompt" aria-hidden="true">❯</span>':''}<code>${html(s[3])}</code></div>
+  ${reveal?`<pre class="output" aria-label="模擬結果"><span class="outcap">模擬結果 · 節錄</span>${html(s[4])}</pre>`:''}</div>
+  ${reveal?`<div class="note" role="status">${icon('tip')}<div><b>怎麼讀</b>${html(s[5])}</div></div>`:s[6]==='檢查後才執行'?`<div class="note warn">${icon('safe')}請先確認沒有要保留的資料。本頁只做模擬。</div>`:''}
+  <div class="row between actions">${btn('prev',icon('back')+'上一步','alt',k===0?'disabled':'')}${btn('go',reveal?label+icon('next'):icon('play')+label,'go','id="advance"')}</div>
+  </section><div class="row between smallnote"><span class="row">${icon('safe')}僅模擬操作，不會更動你的檔案</span><a href="docs/${l[3]}.md" class="row" target="_blank" rel="noopener">閱讀文字教材${icon('link')}</a></div>`
+ }
+ function list(){
+   const term=query.trim().toLowerCase()
+   $('cards').innerHTML=commands.map(([cat,c,desc],i)=>(topic==='全部'||topic===cat)&&[cat,c,desc].join(' ').toLowerCase().includes(term)?`<article class="refitem card"><div class="row between"><code>${html(c)}</code>${desc.startsWith('注意')?'':`<button class="iconbtn" title="複製指令" aria-label="複製 ${html(c)}" data-a="ref" data-i="${i}">${icon('copy')}</button>`}</div><p>${html(desc)}</p></article>`:'').join('')||`<div class="refitem card"><p>沒有符合的指令。試試「暫存」或「分支」。</p>${btn('clear','清除篩選')}</div>`
+ }
+ function reference(){
+   $('app').innerHTML=`<div class="heading"><div><h1>指令速查</h1><p class="sub">共 ${commands.length} 個常見用法。複製前，先確認自己的檔名、分支和遠端。</p></div></div>
+    <label class="row search">${icon('search')}<input type="search" aria-label="搜尋指令或情境" id="search" placeholder="輸入指令或情境，例如 diff、取消暫存" value="${html(query)}"></label>
+    <div class="filters">${['全部',...new Set(commands.map(c=>c[0]))].map(t=>`<button class="chip ${topic===t?'on':''}" data-a="filter" data-t="${t}" aria-pressed="${topic===t}">${t}</button>`).join('')}</div><div class="refgrid" id="cards"></div>`
+   $('search').oninput=e=>{query=e.target.value;list()}
+   list()
+ }
+ function quiz(){
+   const answers=state.answers,score=answers.filter((a,i)=>a===questions[i][2]).length
+   const head=`<div class="heading"><div><h1>情境測驗</h1><p class="sub">想像你正坐在終端機前，選出下一步。</p></div></div>`
+   if(q>=questions.length){
+    $('app').innerHTML=head+`<div class="card quiz"><div class="score">${score} / ${questions.length}</div><h2>${score===questions.length?'全部答對！':'再看一次容易混淆的地方'}</h2>${questions.map(([title,options,ok,why,link],i)=>answers[i]===ok?'':`<div class="note warn"><div><b>${i+1}. ${title}</b><p>${why}</p><button data-a="lesson" data-i="${link}" class="row link">回到${lessons[link][0]}${icon('right')}</button></div></div>`).join('')}<div class="actions row">${btn('home','回到第一課')}${btn('retry','重新測驗','go')}</div></div>`
+    return
+   }
+   const [title,options,ok,why,link]=questions[q],a=answers[q],locked=a!==undefined
+   $('app').innerHTML=head+`<section class="card quiz"><div class="row between"><b style="color:var(--active)">第 ${q+1} / ${questions.length} 題</b><small class="muted">答對 ${score} 題</small></div><h2>${html(title)}</h2>
+   ${options.map((opt,i)=>`<button class="option ${locked?(i===ok?'good':i===a?'bad':''):''}" ${locked?'disabled':''} data-a="answer" data-i="${i}"><span class="letter">${'ABC'[i]}</span>${html(opt)}${locked&&i===ok?icon('check'):''}</button>`).join('')}
+   ${locked?`<div role="status" class="note ${a===ok?'':'warn'}">${icon('tip')}<div><b>${a===ok?'答對了！':'正解是 '+ 'ABC'[ok]}</b>${html(why)}</div></div><div class="actions row between"><button class="link row" data-a="lesson" data-i="${link}">${icon('book')}複習這一課</button>${btn('qnext',(q===questions.length-1?'查看成績':'下一題')+icon('next'),'go','id="advance"')}</div>`:''}</section>`
+ }
+ function render(){save();shell();[learning,reference,quiz][view]()}
+ function scrollTop(){window.scrollTo(0,0);$('app').focus({preventScroll:true})}
+ function move(i,s=state.steps[i]){
+  state.lesson=i;state.steps[i]=s;view=0;reveal=false;render();scrollTop()
+ }
+ function revealNext(){
+  if(!reveal){
+   reveal=true;state.done[id(state.lesson,stage())]=1;render()
+   const next=$('advance');next.focus({preventScroll:true})
+   if(next.getBoundingClientRect().bottom>innerHeight-22)next.scrollIntoView({block:'end'})
+  }else if(stage()<course()[6].length-1)move(state.lesson,stage()+1)
+  else if(!complete(state.lesson))move(state.lesson,firstGap(state.lesson))
+  else if(state.lesson<lessons.length-1)move(state.lesson+1,0)
+  else{view=2;render();scrollTop()}
+ }
+ function chooseLine(){
+  const lines=current()[3].split('\n')
+  dialog('逐行複製指令','<p>請在自己的練習專案逐行執行。看過每一行的結果再繼續，遇到錯誤就先停下來。</p>'+lines.map((line,i)=>`<div class="cmdpick"><small class="muted">${i+1}</small><code>${html(line)}</code><button data-a="line" data-i="${i}" aria-label="複製第 ${i+1} 行">${icon('copy')}複製</button></div>`).join(''),btn('close','完成','go'))
+ }
+ async function copy(t,lineBtn){
+   const ok=()=>{if(lineBtn){lineBtn.innerHTML=icon('check')+'已複製';lineBtn.classList.add('copied')}else flash('已複製到剪貼簿')}
+   try{await navigator.clipboard.writeText(t);ok()}
+   catch{
+    const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px;top:0';($('modal').open?$('modal'):document.body).appendChild(a);a.select()
+    let copied=false
+    try{copied=document.execCommand('copy')}catch{}finally{a.remove()}
+    if(copied)ok()
+    else dialog('手動複製',`<p>瀏覽器未允許自動複製。選取下方文字後按 Ctrl + C。</p><pre>${html(t)}</pre>`)
+   }
+ }
+ function hideMenu(){$('side').classList.remove('show')}
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]')
+  if($('side').classList.contains('show')&&!$('side').contains(e.target)){hideMenu();return}
+  if(!b||b.disabled)return
+  const {a,i,t}=b.dataset,n=Number(i)
+  if($('modal').open&&a!=='line')$('modal').close()
+  if(a!=='menu')hideMenu()
+  switch(a){
+   case 'home':move(0,0);break
+   case 'view':view=n;render();scrollTop();break
+   case 'lesson':move(n);break
+   case 'step':move(state.lesson,n);break
+   case 'prev':if(stage()>0)move(state.lesson,stage()-1);break
+   case 'go':revealNext();break
+   case 'menu':$('side').classList.add('show');$('side').querySelector('button').focus();break
+   case 'help':help();break
+   case 'node':showNode(n);break
+   case 'theme':state.dark=!state.dark;save();shell();break
+   case 'filter':topic=t;reference();break
+   case 'clear':topic='全部';query='';reference();break
+   case 'copy':if(!current()[6]&&current()[3].includes('\n'))chooseLine();else copy(current()[3]);break
+   case 'line':copy(current()[3].split('\n')[n],b);break
+   case 'ref':copy(commands[n][1]);break
+   case 'answer':if(state.answers[q]===undefined){state.answers[q]=n;save();quiz();$('advance').focus({preventScroll:true});$('advance').scrollIntoView({block:'nearest'})}break
+   case 'qnext':q++;quiz();scrollTop();break
+   case 'retry':state.answers=[];q=0;render();scrollTop();break
+   case 'reset':dialog('重設學習進度？','<p>會清除本頁記錄的已讀步驟與測驗答案。你的 Git 專案不受影響。</p>',btn('close','取消')+btn('confirm','重設進度','go'));break
+   case 'confirm':state={...init(),dark:state.dark};q=0;topic='全部';query='';move(0,0);flash('已重設學習進度');break
+  }
+ })
+ document.addEventListener('keydown',e=>{
+  if($('modal').open||e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='INPUT')return
+  if(e.key==='Escape'){hideMenu();return}
+  if($('side').classList.contains('show'))return
+  if(e.key==='?'){help();return}
+  if(view!==0||e.repeat)return
+  if(e.key==='ArrowRight'){e.preventDefault();revealNext()}
+  if(e.key==='ArrowLeft'&&stage()>0){e.preventDefault();move(state.lesson,stage()-1)}
+ })
+ render()
+}
+start();
+</script>
+</body>
+</html>

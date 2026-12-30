@@ -1,41 +1,49 @@
-[MIT Licence](https://badges.frapsoft.com/os/mit/mit.png?v=102)](https://opensource.org/licenses/mit-license.php)
-![Open Source Love](https://badges.frapsoft.com/os/v1/open-source-150x25.png?v=102)](https://github.com/ellerbrock/open-source-badge/)
+Git Training｜常用 Git 指令與開發練習
+====================================
 
-It's my training for git.
+第一次來，雙擊 index.html，用瀏覽器逐步練習，不需要安裝套件。
+按「模擬執行」看結果，再按「下一步」。頁面不會改動專案或推送程式碼。
+只想查指令時，開 docs/README.md。每天先記「看 → 選 → 存 → 傳」。
 
-[Case 1]:
-    - git pull
-    - git add [type_your_file]
-    - git commit -m '[type_your_content]'
-    - git push
+  docs/README.md          查指令、看歷史、取消暫存和復原修改
+  docs/01-open-source.md  參與開源專案，從 Issue、Fork 到 PR 審查
+  docs/02-solo.md         自己做專案，從第一筆提交到推上 GitHub
+  docs/03-ai.md           和 AI 分工，驗收修改、用 worktree 同時開工
 
+這份教材的主分支叫 master。個人練習專案用 main。
+先看 git status -sb 和 git remote -v，確認自己在哪裡、會推到哪裡。
 
-[Case 2]:
-    - git pull
-    - git branch
-    - git checkout branch [type_your_branch]
+三個常用情境
+------------
 
-[Case 3]:
-    - git pull
-    - git checkout branch [type_your_branch]
-    - git add
-    - git commit -m '[type_your_content]'
-    - git push
+Case 1　接著昨天的進度
+  工作區乾淨、有追蹤遠端時，用 git pull --ff-only 更新。
+  改完一件事後，跟著下面四步走。
 
+  看    git status -sb         git diff
+  選    git add -- main.py     git diff --staged
+  存    git commit -m "印出乘法結果"
+  傳    git push               只在本機練習可跳過
 
-1) git init 
-2) git add
-3) git commit -m '[comment]'
-4) git clone [url]
-5) git diff
-6) git rm [document_name]
-7) git log
-8) git remote -v 
-9) git pull 
-10) git push 
-11) git tag
-12) git config --global [new_name] [git_command_line]
-13) git branch 
-14) git checkout
-15) git merge
-16) git worktree
+Case 2　切換工作
+  git branch -a                列出分支
+  git switch dev               切到既有的 dev 分支
+  git switch -c feat/output    從當前版本開新分支並切過去
+  後兩行選一個。先處理未提交的修改，避免把它們帶過去。
+
+Case 3　交付功能
+  在 feat/output 完成「看、選、存」後，確認 origin 是可寫入的專案。
+  第一次用 git push -u origin feat/output，之後同一分支用 git push。
+  要請人審查，就從該分支開 Pull Request。收到意見後推回同一分支。
+
+其他常用指令
+------------
+  git init          建立本機儲存庫       git clone 網址     下載既有專案
+  git log --oneline 看提交紀錄           git remote -v      看遠端網址
+  git config user.name  看提交者姓名     git tag            列出版本標籤
+  git rm 檔名       刪檔並暫存刪除       git merge 分支名   合併到目前分支
+  git checkout      舊教學常見的指令，切分支用 switch，還原檔案用 restore
+  git worktree list 列出同時開工的資料夾，另見 usecase-worktree/README.md
+
+MIT Licence       https://opensource.org/licenses/mit-license.php
+Open Source Love  https://github.com/ellerbrock/open-source-badge/
